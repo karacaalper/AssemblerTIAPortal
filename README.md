@@ -1,146 +1,153 @@
-# [PROJE ADI -TIA PORTAL& Factory I/O Assembler Sistemi]
+# TIA Portal & Factory I/O Assembler System
 
-Bu depo, **[Siemens TIA Portal V20]** ortamında geliştirilen PLC kontrol algoritmalarını, HMI arayüz tasarımlarını ve bu sistemin **S7-PLCSIM** ile gerçek donanım olmadan nasıl test edileceğini içeren kapsamlı bir otomasyon projesidir.
-
----
-
-## 📋 İçindekiler
-1. [Proje Hakkında ve Sistem Mimarisi](#-proje-hakkında-ve-sistem-mimarisi)
-2. [Gereksinimler ve Yazılım Sürümleri](#-gereksinimler-ve-yazılım-sürümleri)
-3. [Kurulum ve Projeyi Açma](#-kurulum-ve-projeyi-açma)
-4. [PLCSIM ile Sanal Simülasyon Adımları](#-plcsim-ile-sanal-simülasyon-adımları)
-5. [HMI Simülasyonu ve Haberleşme Ayarları](#-hmi-simülasyonu-ve-haberleşme-ayarları)
-6. [I/O Listesi ve Bellek (Tag) Haritası](#-io-listesi-ve-bellek-tag-haritası)
-7. [Güvenlik, Acil Stop ve Arıza Senaryoları](#-güvenlik-acil-stop-ve-arıza-senaryoları)
-8. [Sık Karşılaşılan Hatalar ve Çözümleri](#-sık-karşılaşılan-hatalar-ve-çözümleri)
-9. [Gelecek Geliştirmeler ve Katkı](#-gelecek-geliştirmeler-ve-katkı)
+This repository is a comprehensive automation project covering PLC control algorithms, HMI interface designs developed in **Siemens TIA Portal V20**, and how to test and simulate this system with **S7-PLCSIM** and **Factory I/O** without physical hardware.
 
 ---
 
-## 🏗️ Proje Hakkında ve Sistem Mimarisi
-
-Bu proje, endüstriyel sahadaki otomasyon süreçlerini güvenli, modüler ve izlenebilir bir yapıda yönetmek amacıyla tasarlanmıştır.
-
-- **Kontrolcü (PLC):** Siemens SIMATIC S7-1200 Serisi (Örn: `CPU 1215C DC/DC/DC`)
-- **Operatör Paneli (HMI):** Siemens SIMATIC TP700 Comfort / KTP Serisi
-- **Programlama Dilleri:** Ladder Logic (LAD), Function Block Diagram (FBD) ve Structured Control Language (SCL)
-- **Haberleşme Protokolü:** PROFINET / Industrial Ethernet (TCP/IP)
-
-### Temel Fonksiyonlar
-- **Otomatik ve Manuel Çalışma Modları:** Sistem hem operatör müdahalesiyle adım adım (Manuel) hem de sensör geri bildirimlerine dayalı tam otomatik (Otomatik) modda çalışabilir.
-- **Kenar Tetikleme ve Hafıza Yönetimi:** Sensör geçişleri yükselen/düşen kenar (`P` / `N`) tetiklemeleri ve `SR` / `RS` flip-flop blokları ile kararlı hale getirilmiştir.
-- **Zamanlayıcı ve Sayıcı Kontrolleri:** Proses adımları arasındaki gecikmeler (`TON`, `TOF`) ve ürün sayımları (`CTU`) kalıcı (Retentive) veri bloklarında (`DB`) saklanır.
+## 📋 Table of Contents
+1. [Project Overview and System Architecture](#-project-overview-and-system-architecture)
+2. [Requirements and Software Versions](#-requirements-and-software-versions)
+3. [Installation and Opening the Project](#-installation-and-opening-the-project)
+4. [Virtual Simulation Steps with PLCSIM](#-virtual-simulation-steps-with-plcsim)
+5. [HMI Simulation and Communication Settings](#-hmi-simulation-and-communication-settings)
+6. [I/O List and Memory (Tag) Map](#-io-list-and-memory-tag-map)
+7. [Safety, Emergency Stop, and Fault Scenarios](#-safety-emergency-stop-and-fault-scenarios)
+8. [Common Errors and Solutions](#-common-errors-and-solutions)
+9. [Future Improvements and Contributing](#-future-improvements-and-contributing)
 
 ---
 
-## 💻 Gereksinimler ve Yazılım Sürümleri
+## 🏗️ Project Overview and System Architecture
 
-Projeyi sorunsuz açmak ve simüle etmek için sisteminizde aşağıdaki yazılımların kurulu olması gerekir:
+This project is designed to manage industrial automation and assembly processes in a safe, modular, and traceable structure.
 
-| Yazılım / Bileşen | Önerilen Sürüm | Açıklama |
+- **Controller (PLC):** Siemens SIMATIC S7-1200 Series (e.g., `CPU 1215C DC/DC/DC`)
+- **Operator Panel (HMI):** Siemens SIMATIC TP700 Comfort / KTP Series
+- **3D Virtual Factory Environment:** Factory I/O (Assembler Scene)
+- **Programming Languages:** Ladder Logic (LAD), Function Block Diagram (FBD), and Structured Control Language (SCL)
+- **Communication Protocol:** PROFINET / Industrial Ethernet (TCP/IP)
+
+### Core Functions
+- **Automatic and Manual Operating Modes:** The system can operate step-by-step with operator intervention (**Manual**) or continuously based on sensor feedback (**Automatic**).
+- **Edge Triggering and Memory Management:** Sensor transitions are stabilized using rising/falling edge (`P` / `N`) triggers and `SR` / `RS` flip-flop blocks.
+- **Timer and Counter Controls:** Process delays (`TON`, `TOF`) and part/assembly counts (`CTU`) are stored in retentive data blocks (`DB`).
+
+---
+
+## 💻 Requirements and Software Versions
+
+To open and simulate the project smoothly, make sure the following software components are installed on your system:
+
+| Software / Component | Recommended Version | Description |
 | :--- | :--- | :--- |
-| **TIA Portal (STEP 7 Professional)** | V20 (veya uyumlu üst sürüm) | PLC programını açmak ve derlemek için gereklidir. |
-| **WinCC Comfort / Advanced** | V20 | HMI ekranlarını görüntülemek ve simüle etmek için gereklidir. |
-| **S7-PLCSIM** | V20 | Fiziksel PLC olmadan sanal işlemci çalıştırmak için gereklidir. |
-| **İşletim Sistemi** | Windows 10 / 11 Pro (64-bit) | En az 16 GB RAM ve SSD önerilir. |
+| **TIA Portal (STEP 7 Professional)** | V20 (or compatible newer version) | Required to open, edit, and compile the PLC program. |
+| **WinCC Comfort / Advanced** | V20 | Required to view and simulate HMI screens. |
+| **S7-PLCSIM** | V20 | Required to run a virtual PLC CPU without physical hardware. |
+| **Factory I/O** | Latest compatible version | Used for 3D virtual plant and assembler process simulation. |
+| **Operating System** | Windows 10 / 11 Pro (64-bit) | At least 16 GB RAM and an SSD are recommended. |
 
 ---
 
-## 🚀 Kurulum ve Projeyi Açma
+## 🚀 Installation and Opening the Project
 
-1. **Depoyu Bilgisayarınıza İndirin:**
+1. **Clone the Repository:**
    ```bash
-   git clone [https://github.com/](https://github.com/)[KULLANICI_ADINIZ]/[DEPO_ADINIZ].git
+   git clone [https://github.com/](https://github.com/)[YOUR_USERNAME]/[YOUR_REPOSITORY].git
    ```
-   *(Alternatif olarak sağ üstteki **Code > Download ZIP** seçeneğiyle indirip klasöre çıkartabilirsiniz.)*
-2. **TIA Portal'ı Başlatın:**
-   * İndirdiğiniz klasör içerisindeki `.ap20` uzantılı proje dosyasını çift tıklayarak açın.
-   * Eğer proje arşivlenmiş (`.zap20`) olarak paylaşıldıysa, TIA Portal içinde **Project > Retrieve** menüsünü kullanarak projeyi hedef klasöre açın.
-3. **Derleme (Compile) İşlemi:**
-   * Proje ağacında (*Project Tree*) PLC cihazının üzerine sağ tıklayın.
-   * **Compile > Hardware and software (only changes)** seçeneğini çalıştırarak hata olmadığını doğrulayın.
+   *(Alternatively, click **Code > Download ZIP** on GitHub and extract the archive to a local folder.)*
+2. **Launch TIA Portal:**
+   - Double-click the `.ap20` project file inside the extracted folder to open it.
+   - If the project is shared as an archive (`.zap20`), open TIA Portal and select **Project > Retrieve** to unpack it into your target directory.
+3. **Compile Hardware and Software:**
+   - Right-click the PLC device in the **Project Tree**.
+   - Select **Compile > Hardware and software (only changes)** and verify that there are no errors.
 
 ---
 
-## 🧪 PLCSIM ile Sanal Simülasyon Adımları
+## 🧪 Virtual Simulation Steps with PLCSIM
 
-Fiziksel bir PLC donanımına bağlı olmadan programın tüm mantığını test etmek için aşağıdaki adımları izleyin:
+Follow these steps to test the full control logic without a physical PLC:
 
-### 1. Simülasyonu Başlatma
-1. TIA Portal proje ağacından **PLC_1** cihazını seçin.
-2. Üst araç çubuğundaki **Start simulation** (Monitör/Bilgisayar ikonlu buton) simgesine tıklayın veya **Online > Simulation > Start** yolunu izleyin.
-3. Açılan uyarı penceresinde diğer çevrimiçi arayüzlerin devre dışı bırakılacağını onaylayın (**OK**).
-4. **S7-PLCSIM** penceresi otomatik olarak açılacak ve sanal bir PLC oluşturacaktır.
+### 1. Start the Simulation
+1. Select **PLC_1** in the TIA Portal **Project Tree**.
+2. Click the **Start simulation** icon on the top toolbar or navigate to **Online > Simulation > Start**.
+3. Confirm (**OK**) in the warning dialog that other online interfaces will be disabled.
+4. **S7-PLCSIM** opens automatically and initializes a virtual controller.
 
-### 2. Programı Sanal PLC'ye Yükleme (Download)
-1. **Extended download to device** penceresi açıldığında:
-   * **Type of the PG/PC interface:** `PN/IE`
-   * **PG/PC interface:** `PLCSIM`
-2. **Start search** butonuna basın. Listede sanal PLC bulunduğunda cihazı seçip **Load** butonuna tıklayın.
-3. Yükleme önizleme (*Load preview*) ekranında gerekli onayları verin, son adımda **Start module** kutucuğunu işaretleyerek **Finish** butonuna basın.
-4. S7-PLCSIM üzerindeki **RUN** LED'inin sabit yeşile döndüğünü doğrulayın.
+### 2. Download the Program to the Virtual PLC
+1. In the **Extended download to device** dialog:
+   - **Type of the PG/PC interface:** `PN/IE`
+   - **PG/PC interface:** `PLCSIM`
+2. Click **Start search**. Once the virtual PLC appears in the list, select it and click **Load**.
+3. Review the **Load preview** dialog, check **Start module** on the final step, and click **Finish**.
+4. Confirm that the **RUN** LED on S7-PLCSIM turns solid green.
 
-### 3. Sensör ve Girişleri Simüle Etme (SIM Table)
-1. S7-PLCSIM arayüzünü genişletin (*Switch to project view* / SIM Table görünümü).
-2. **SIM Tables** altından yeni bir tablo açın ve **Load project tags** butonuna basarak TIA Portal'daki tüm giriş/çıkış etiketlerini (`Tag`) otomatik olarak çekin.
-3. **Modify value** sütunundaki kutucukları işaretleyerek fiziksel bir sensörün tetiklenmesini veya bir butona basılmasını simüle edebilirsiniz.
-4. TIA Portal'da ilgili `OB1` veya `FC/FB` bloklarına girip üst menüdeki **Monitoring on/off** (Gözlük ikonu) butonuna basarak enerji akışını (yeşil hatlar) canlı izleyebilirsiniz.
+### 3. Simulate Sensors and Inputs (SIM Table)
+1. Expand the S7-PLCSIM interface (*Switch to project view* / SIM Table view).
+2. Open a new table under **SIM Tables** and click **Load project tags** to import input/output tags from TIA Portal.
+3. Check boxes in the **Modify value** column to simulate button presses or sensor triggers.
+4. Open `OB1` or the relevant `FC`/`FB` blocks in TIA Portal and click **Monitoring on/off** (glasses icon) to observe live power flow (green lines).
 
-> **💡 İpucu (3D Fabrika Simülasyonu):** Eğer bu projeyi **Factory I/O** gibi bir 3D simülasyon yazılımıyla test edecekseniz, proje içerisindeki `MHJ-PLC-Lab-Function-S71200` (veya ilgili haberleşme bloğu) aktif olmalıdır ve PG/PC arayüzü harici bağlantıya izin verecek şekilde yapılandırılmalıdır.
-
----
-
-## 🖥️ HMI Simülasyonu ve Haberleşme Ayarları
-
-PLC simülasyonu çalışırken operatör panelini (HMI) de eşzamanlı olarak test edebilirsiniz:
-
-1. **PG/PC Arayüzünü Kontrol Edin:**
-   * Windows Denetim Masası > **Set PG/PC Interface (32-bit)** ayarını açın.
-   * Access Point olarak `S7ONLINE (STEP 7)` seçiliyken arayüzü **`PLCSIM.TCPIP.1`** olarak ayarlayın. *(Bu adım yapılmazsa HMI, sanal PLC'ye bağlanamaz ve değerler `###` olarak görünür.)*
-2. **HMI Runtime Başlatma:**
-   * TIA Portal proje ağacından **HMI_1** cihazını seçin.
-   * Üst araç çubuğundaki **Start simulation** butonuna tıklayın.
-   * Açılan **WinCC Runtime** penceresi üzerinden butonlara basabilir, alarmları gözlemleyebilir ve proses değerlerini değiştirebilirsiniz.
+> **💡 Tip (Factory I/O 3D Simulation):** When testing with **Factory I/O**, ensure the communication block/template for S7-1200 is enabled in your project, map Factory I/O inputs and outputs to the matching PLC addresses (`%I` / `%Q`), and set the Factory I/O driver to **Siemens S7-1200/S7-1500** (`PLCSIM`).
 
 ---
 
-## 🔌 I/O Listesi ve Bellek (Tag) Haritası
+## 🖥️ HMI Simulation and Communication Settings
 
-Simülasyon sırasında girişleri tetiklerken aşağıdaki standart adresleme tablosunu referans alabilirsiniz:
+You can test the operator panel alongside the PLC simulation:
 
-| Sembolik Ad | Adres | Veri Tipi | Açıklama |
+1. **Check the PG/PC Interface:**
+   - Open Windows Control Panel > **Set PG/PC Interface (32-bit)**.
+   - With `S7ONLINE (STEP 7)` selected as the Access Point, set the interface parameter assignment to **`PLCSIM.TCPIP.1`**. *(If skipped, the HMI cannot communicate with the virtual PLC and displays `###` on fields.)*
+2. **Start HMI Runtime:**
+   - Select **HMI_1** in the TIA Portal **Project Tree**.
+   - Click **Start simulation** on the toolbar.
+   - Use the **WinCC Runtime** window to test buttons, monitor alarms, and inspect process values.
+
+---
+
+## 🔌 I/O List and Memory (Tag) Map
+
+Use this reference table when triggering inputs or mapping tags during simulation:
+
+| Symbolic Name | Address | Data Type | Description |
 | :--- | :--- | :--- | :--- |
-| `I_Start_Button` | `%I0.0` | `Bool` | Sistemi otomatik moda başlatma butonu |
-| `I_Stop_Button` | `%I0.1` | `Bool` | Sistemi normal durdurma butonu (NC) |
-| `I_Emergency_Stop` | `%I0.2` | `Bool` | Acil durdurma mantar butonu (NC) |
-| `I_Sensor_Entry` | `%I0.3` | `Bool` | Giriş bölgesi parça algılama sensörü |
-| `I_Sensor_Exit` | `%I0.4` | `Bool` | Çıkış bölgesi parça algılama sensörü |
-| `Q_Conveyor_Motor` | `%Q0.0` | `Bool` | Ana taşıma bandı motor kontaktörü |
-| `Q_Alarm_Beacon` | `%Q0.1` | `Bool` | Arıza ve uyarı tepe lambası |
-| `M_System_Ready` | `%M0.0` | `Bool` | Sistem çalışmaya hazır bayrağı |
+| `I_Start_Button` | `%I0.0` | `Bool` | Pushbutton to start automatic mode |
+| `I_Stop_Button` | `%I0.1` | `Bool` | Normal stop pushbutton (NC) |
+| `I_Emergency_Stop` | `%I0.2` | `Bool` | Emergency stop mushroom button (NC) |
+| `I_Sensor_Entry` | `%I0.3` | `Bool` | Entry zone part detection sensor |
+| `I_Sensor_Exit` | `%I0.4` | `Bool` | Exit zone part detection sensor |
+| `Q_Conveyor_Motor` | `%Q0.0` | `Bool` | Main conveyor motor contactor |
+| `Q_Alarm_Beacon` | `%Q0.1` | `Bool` | Fault and warning stack light |
+| `M_System_Ready` | `%M0.0` | `Bool` | System ready status flag |
 
-*(Not: Kendi projenizdeki adreslere göre bu tabloyu güncelleyebilirsiniz.)*
-
----
-
-## 🛡️ Güvenlik, Acil Stop ve Arıza Senaryoları
-
-* **Fail-Safe (Hata Güvenli) Mantık:** Acil Stop (`E-Stop`) ve Stop butonları donanımsal kablo kopmasına karşı **Normalde Kapalı (NC)** mantığına göre programlanmıştır. Simülasyonda sistemi başlatmadan önce `%I0.1` ve `%I0.2` girişlerini `TRUE` (1) konumuna getirmeniz gerekir.
-* **Zaman Aşımı (Timeout) Koruması:** Bir aktüatör veya motor çalıştırıldıktan sonra belirlenen süre içinde hedef sensörden geri bildirim gelmezse sistem otomatik olarak durur ve HMI ekranında ilgili arıza kodunu üretir.
-* **Arıza Sıfırlama (Alarm Reset):** Arıza durumu giderildikten sonra sistemin tekrar çalışabilmesi için operatör panelinden veya ilgili girişten **Reset** sinyali verilmelidir.
+*(Note: Update this table to match the exact addresses used in your project.)*
 
 ---
 
-## 🔧 Sık Karşılaşılan Hatalar ve Çözümleri
+## 🛡️ Safety, Emergency Stop, and Fault Scenarios
 
-* **Sorun:** PLCSIM başlatıldığında *"Failed to start simulation"* hatası alıyorum.
-  * **Çözüm:** Arka planda açık kalan eski bir PLCSIM örneği olabilir. Görev Yöneticisi'nden `Siemens.Simatic.PlcSim...` işlemlerini sonlandırıp tekrar deneyin.
-* **Sorun:** HMI ekranındaki sayısal göstergelerde `###` işareti görünüyor.
-  * **Çözüm:** HMI ile PLCSIM arasında bağlantı kurulamamıştır. Windows üzerinden **Set PG/PC Interface** ayarının `PLCSIM.TCPIP.1` seçili olduğundan ve HMI Bağlantı (*Connections*) sekmesindeki erişim noktasının `S7ONLINE` olduğundan emin olun.
-* **Sorun:** `Start` butonuna basmama rağmen çıkış aktif olmuyor.
-  * **Çözüm:** Acil Stop (`NC`) girişinin simülasyon tablosunda `TRUE` (1) olarak işaretlendiğini ve aktif bir arıza kilidi olmadığını kontrol edin.
+- **Fail-Safe Logic:** Emergency Stop (`E-Stop`) and Stop pushbuttons are programmed with a **Normally Closed (NC)** philosophy to protect against wire breaks. Set `%I0.1` and `%I0.2` to `TRUE` (`1`) in simulation before starting the sequence.
+- **Timeout Protection:** If an actuator or conveyor runs and does not reach the expected sensor feedback within the configured timeout, the system stops safely and raises a corresponding fault code on the HMI.
+- **Alarm Reset:** After clearing the fault condition, trigger a **Reset** signal from the HMI or control input before resuming operation.
 
 ---
 
+## 🔧 Common Errors and Solutions
 
-Projeye katkıda bulunmak isterseniz **Pull Request** gönderebilir veya karşılaştığınız hataları **Issues** sekmesinden bildirebilirsiniz.
+- **Issue:** *"Failed to start simulation"* when launching PLCSIM.
+  - **Solution:** A leftover background PLCSIM process may be running. End `Siemens.Simatic.PlcSim...` tasks in Task Manager and try again.
+- **Issue:** Numeric fields on the HMI show `###`.
+  - **Solution:** The HMI is not connected to PLCSIM. Verify **Set PG/PC Interface** is set to `PLCSIM.TCPIP.1` and the HMI **Connections** access point is `S7ONLINE`.
+- **Issue:** Outputs do not energize when pressing `Start`.
+  - **Solution:** Confirm that NC safety/stop inputs (`%I0.1`, `%I0.2`) are set to `TRUE` (`1`) in the simulation table and no active fault latch is blocking start.
+
+---
+
+## 🤝 Future Improvements and Contributing
+
+- [ ] Add SCADA data logging and SQL database integration.
+- [ ] Add remote monitoring and diagnostics documentation.
+- [ ] Add cycle time and throughput analytics screens on the HMI.
+
+Contributions are welcome via **Pull Requests**, and bug reports or suggestions can be submitted through **Issues**.
