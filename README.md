@@ -1,4 +1,4 @@
-# [PROJE ADI - Örn: Endüstriyel Konveyör & Proses Otomasyon Sistemi]
+# [PROJE ADI -TIA PORTAL& Factory I/O Assembler Sistemi]
 
 Bu depo, **[Siemens TIA Portal V20]** ortamında geliştirilen PLC kontrol algoritmalarını, HMI arayüz tasarımlarını ve bu sistemin **S7-PLCSIM** ile gerçek donanım olmadan nasıl test edileceğini içeren kapsamlı bir otomasyon projesidir.
 
